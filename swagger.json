@@ -320,7 +320,7 @@
       },
       "post": {
         "tags": ["Admin Blogs"],
-        "summary": "Create a draft or published blog",
+        "summary": "Create a draft, published, or scheduled blog",
         "requestBody": { "$ref": "#/components/requestBodies/Blog" },
         "responses": {
           "201": { "$ref": "#/components/responses/Blog" },
@@ -331,7 +331,7 @@
     "/admin/blogs/{id}": {
       "patch": {
         "tags": ["Admin Blogs"],
-        "summary": "Update or change the visibility of a blog",
+        "summary": "Update or change the visibility or schedule of a blog",
         "parameters": [{ "$ref": "#/components/parameters/Id" }],
         "requestBody": { "$ref": "#/components/requestBodies/BlogUpdate" },
         "responses": {
@@ -1031,11 +1031,11 @@
       },
       "BlogStatus": {
         "type": "string",
-        "enum": ["DRAFT", "PUBLISHED", "ARCHIVED"]
+        "enum": ["DRAFT", "SCHEDULED", "PUBLISHED", "ARCHIVED"]
       },
       "BlogCategory": {
         "type": "string",
-        "enum": ["Business", "Technology", "Mobile", "Design"]
+        "enum": ["Technology", "Business", "Website", "Mobile Application"]
       },
       "BlogCreate": {
         "type": "object",
@@ -1046,7 +1046,13 @@
           "content": { "type": "string", "maxLength": 30000 },
           "author": { "type": "string", "maxLength": 100 },
           "category": { "$ref": "#/components/schemas/BlogCategory" },
-          "status": { "$ref": "#/components/schemas/BlogStatus" }
+          "status": { "$ref": "#/components/schemas/BlogStatus" },
+          "scheduledAt": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true,
+            "description": "Required when status is SCHEDULED. Provide an ISO-8601 timestamp with timezone."
+          }
         }
       },
       "BlogUpload": {
@@ -1087,7 +1093,13 @@
           "content": { "type": "string", "maxLength": 30000 },
           "author": { "type": "string", "maxLength": 100 },
           "category": { "$ref": "#/components/schemas/BlogCategory" },
-          "status": { "$ref": "#/components/schemas/BlogStatus" }
+          "status": { "$ref": "#/components/schemas/BlogStatus" },
+          "scheduledAt": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true,
+            "description": "Required when status is SCHEDULED. Send null to clear a schedule."
+          }
         }
       },
       "BlogRecord": {
@@ -1103,6 +1115,7 @@
           "readTime": { "type": "integer" },
           "image": { "type": "string", "format": "uri", "nullable": true },
           "status": { "$ref": "#/components/schemas/BlogStatus" },
+          "scheduledAt": { "type": "string", "format": "date-time", "nullable": true },
           "publishedAt": { "type": "string", "format": "date-time", "nullable": true },
           "createdAt": { "type": "string", "format": "date-time" },
           "updatedAt": { "type": "string", "format": "date-time" }

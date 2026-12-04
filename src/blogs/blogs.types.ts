@@ -11,6 +11,7 @@ export interface CreateBlogInput {
   image?: string | null;
   imageKey?: string | null;
   status?: BlogStatus;
+  scheduledAt?: Date | null;
   publishedAt?: Date | null;
 }
 

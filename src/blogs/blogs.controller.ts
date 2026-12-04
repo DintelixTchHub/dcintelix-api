@@ -1,4 +1,5 @@
 import { Request, Response, NextFunction } from "express";
+import { BlogStatus } from "@prisma/client";
 import type { Blog } from "@prisma/client";
 import { randomUUID } from "crypto";
 import path from "path";
@@ -145,7 +146,7 @@ export const createAdminBlog = async (
           image: await getProjectImageUrl(imageKey),
           imageKey,
         }),
-        ...(fields.status === "PUBLISHED" && { publishedAt: new Date() }),
+        publishedAt: fields.status === BlogStatus.PUBLISHED ? new Date() : null,
       });
     } catch (error) {
       if (file && imageKey) {
@@ -174,14 +175,35 @@ export const updateAdminBlog = async (
     if (!existing) throw createError("Blog not found", 404);
 
     const fields = validateUpdateBlog(blogRequestData(req));
+    const nextStatus = fields.status ?? existing.status;
+    const nextScheduledAt =
+      nextStatus === BlogStatus.SCHEDULED
+        ? fields.scheduledAt ?? existing.scheduledAt
+        : null;
+    if (nextStatus === BlogStatus.SCHEDULED && !nextScheduledAt)
+      throw createError("Choose a scheduled publication date and time", 400);
+    if (
+      nextStatus !== BlogStatus.SCHEDULED &&
+      fields.scheduledAt instanceof Date
+    )
+      throw createError("A scheduled date is only valid for a scheduled blog", 400);
+    if (
+      fields.scheduledAt instanceof Date &&
+      fields.scheduledAt.getTime() !== existing.scheduledAt?.getTime() &&
+      fields.scheduledAt.getTime() <= Date.now()
+    )
+      throw createError("Scheduled publication must be in the future", 400);
+
     const file = req.file;
     const imageKey = file ? blogImageKey(file) : undefined;
     if (file && imageKey) await uploadPrivateFile(file, imageKey);
 
     const publishedAt =
-      fields.status === "PUBLISHED" && existing.status !== "PUBLISHED"
-        ? new Date()
-        : fields.status === "DRAFT"
+      nextStatus === BlogStatus.PUBLISHED
+        ? existing.status === BlogStatus.PUBLISHED
+          ? undefined
+          : new Date()
+        : nextStatus === BlogStatus.DRAFT || nextStatus === BlogStatus.SCHEDULED
           ? null
           : undefined;
 
@@ -189,8 +211,10 @@ export const updateAdminBlog = async (
     try {
       blog = await updateBlog(req.params.id, {
         ...fields,
-        ...(fields.title !== undefined && { slug: slugForTitle(fields.title) }),
+        status: nextStatus,
+        scheduledAt: nextScheduledAt,
         ...(publishedAt !== undefined && { publishedAt }),
+        ...(fields.title !== undefined && { slug: slugForTitle(fields.title) }),
         ...(file && imageKey && {
           image: await getProjectImageUrl(imageKey),
           imageKey,

@@ -120,6 +120,7 @@ enum ProjectStatus {
 
 enum BlogStatus {
   DRAFT
+  SCHEDULED
   PUBLISHED
   ARCHIVED
 }
@@ -160,10 +161,12 @@ model Blog {
   image       String?
   imageKey    String?
   status      BlogStatus @default(DRAFT)
+  scheduledAt DateTime?
   publishedAt DateTime?
   createdAt   DateTime   @default(now())
   updatedAt   DateTime   @updatedAt
 
+  @@index([status, scheduledAt])
   @@index([status, publishedAt(sort: Desc)])
   @@index([category])
 }

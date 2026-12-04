@@ -3,6 +3,7 @@ import app from "./app";
 import { config } from "./config/env";
 import { testDatabaseConnection } from "./lib/db";
 import { logger } from "./utils/logger";
+import { startBlogScheduler } from "./blogs/blogScheduler";
 
 const server = http.createServer(app);
 
@@ -13,6 +14,7 @@ const startServer = async () => {
     server.listen(config.port, () => {
       logger.info(`🚀 Server running on port ${config.port}`);
       logger.info(`Environment: ${config.nodeEnv}`);
+      startBlogScheduler();
     });
   } catch (error) {
     logger.error("❌ Failed to start server - database connection error:", error);

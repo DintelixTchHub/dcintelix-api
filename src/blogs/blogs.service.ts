@@ -27,3 +27,18 @@ export const updateBlog = (id: string, data: UpdateBlogInput) =>
 
 export const deleteBlog = (id: string) =>
   prisma.blog.delete({ where: { id } });
+
+export const publishDueBlogs = async (now: Date = new Date()) => {
+  const result = await prisma.blog.updateMany({
+    where: {
+      status: BlogStatus.SCHEDULED,
+      scheduledAt: { lte: now },
+    },
+    data: {
+      status: BlogStatus.PUBLISHED,
+      publishedAt: now,
+      updatedAt: now,
+    },
+  });
+  return result.count;
+};
