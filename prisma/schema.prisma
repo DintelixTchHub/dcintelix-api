@@ -112,6 +112,62 @@ enum PaymentStatus {
   REJECTED
 }
 
+enum ProjectStatus {
+  DRAFT
+  PUBLISHED
+  ARCHIVED
+}
+
+enum BlogStatus {
+  DRAFT
+  PUBLISHED
+  ARCHIVED
+}
+
+model Project {
+  id                    String        @id @default(uuid())
+  title                 String
+  category              String
+  shortDescription      String
+  detailedDescription   String
+  tags                  String[]      @default([])
+  image                 String
+  imageKey              String?
+  siteURL               String?
+  comingSoon            Boolean       @default(false)
+  challenge             String?
+  solution              String?
+  results               String?
+  isFeatured            Boolean       @default(false)
+  status                ProjectStatus @default(DRAFT)
+  createdAt             DateTime      @default(now())
+  updatedAt             DateTime      @updatedAt
+
+  @@index([status, createdAt(sort: Desc)])
+  @@index([isFeatured, status])
+  @@index([category])
+}
+
+model Blog {
+  id          String     @id @default(uuid())
+  title       String
+  slug        String     @unique
+  excerpt     String
+  content     String     @db.Text
+  author      String
+  category    String
+  readTime    Int
+  image       String?
+  imageKey    String?
+  status      BlogStatus @default(DRAFT)
+  publishedAt DateTime?
+  createdAt   DateTime   @default(now())
+  updatedAt   DateTime   @updatedAt
+
+  @@index([status, publishedAt(sort: Desc)])
+  @@index([category])
+}
+
 model CareerJob {
   id               String              @id @default(uuid())
   title            String

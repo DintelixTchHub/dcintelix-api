@@ -26,8 +26,9 @@ export const config = {
     secretAccessKey: process.env.CF_SECRET_KEY || '',
     bucket: process.env.CF_R2_BUCKET || '',
     endpoint: process.env.CF_R2_ENDPOINT || '',
+    publicUrl: process.env.CF_R2_PUBLIC_URL || '',
   },
-  frontendUrl: process.env.FRONTEND_URL || 'http://localhost:5173',
+  frontendUrl: process.env.FRONTEND_URL || 'http://localhost:3000',
   jwt: {
     secret: process.env.JWT_SECRET || 'dcintelix-jwt-secret-key-2024',
     expiresIn: (process.env.JWT_EXPIRES_IN || '24h') as SignOptions['expiresIn'],

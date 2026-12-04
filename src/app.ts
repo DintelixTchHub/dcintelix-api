@@ -41,10 +41,10 @@ app.use(async (req, res, next) => {
   }
 });
 
-const apiPrefix = process.env.API_PREFIX;
+const apiPrefix = `/${(process.env.API_PREFIX || "api").replace(/^\/+|\/+$/g, "")}`;
 
 // Routes
-app.use(`${apiPrefix}/`, mainRouter);
+app.use(apiPrefix, mainRouter);
 
 
 // Health check

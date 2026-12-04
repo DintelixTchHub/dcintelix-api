@@ -3,11 +3,11 @@
   "info": {
     "title": "DCIntelix API",
     "version": "1.0.0",
-    "description": "DCIntelix backend API. Set API_PREFIX in the server environment; the default server URL assumes /api."
+    "description": "DCIntelix backend API. API_PREFIX defaults to /api."
   },
   "servers": [
     {
-      "url": "http://localhost:5003/",
+      "url": "http://localhost:5003/api/v1",
       "description": "Local development"
     }
   ],
@@ -17,7 +17,11 @@
     { "name": "Contacts" },
     { "name": "Testimonials" },
     { "name": "Public Careers" },
-    { "name": "Admin Careers" }
+    { "name": "Admin Careers" },
+    { "name": "Public Projects" },
+    { "name": "Admin Projects" },
+    { "name": "Public Blogs" },
+    { "name": "Admin Blogs" }
   ],
   "security": [{ "bearerAuth": [] }],
   "paths": {
@@ -239,6 +243,106 @@
       "delete": {
         "tags": ["Testimonials"],
         "summary": "Delete a testimonial",
+        "parameters": [{ "$ref": "#/components/parameters/Id" }],
+        "responses": { "200": { "$ref": "#/components/responses/Message" } }
+      }
+    },
+    "/projects": {
+      "get": {
+        "tags": ["Public Projects"],
+        "security": [],
+        "summary": "List published projects",
+        "responses": { "200": { "$ref": "#/components/responses/ProjectList" } }
+      }
+    },
+    "/projects/featured": {
+      "get": {
+        "tags": ["Public Projects"],
+        "security": [],
+        "summary": "List published projects featured as case studies",
+        "responses": { "200": { "$ref": "#/components/responses/ProjectList" } }
+      }
+    },
+    "/admin/projects": {
+      "get": {
+        "tags": ["Admin Projects"],
+        "summary": "List projects in every visibility state",
+        "responses": { "200": { "$ref": "#/components/responses/ProjectList" } }
+      },
+      "post": {
+        "tags": ["Admin Projects"],
+        "summary": "Create a project or case study",
+        "requestBody": { "$ref": "#/components/requestBodies/Project" },
+        "responses": {
+          "201": { "$ref": "#/components/responses/Project" },
+          "400": { "$ref": "#/components/responses/Error" }
+        }
+      }
+    },
+    "/admin/projects/{id}": {
+      "patch": {
+        "tags": ["Admin Projects"],
+        "summary": "Update or change the visibility of a project",
+        "parameters": [{ "$ref": "#/components/parameters/Id" }],
+        "requestBody": { "$ref": "#/components/requestBodies/ProjectUpdate" },
+        "responses": {
+          "200": { "$ref": "#/components/responses/Project" },
+          "400": { "$ref": "#/components/responses/Error" },
+          "404": { "$ref": "#/components/responses/Error" }
+        }
+      }
+    },
+    "/blogs": {
+      "get": {
+        "tags": ["Public Blogs"],
+        "security": [],
+        "summary": "List published blog articles",
+        "responses": { "200": { "$ref": "#/components/responses/BlogList" } }
+      }
+    },
+    "/blogs/{slug}": {
+      "get": {
+        "tags": ["Public Blogs"],
+        "security": [],
+        "summary": "Get a published blog article by slug",
+        "parameters": [{ "$ref": "#/components/parameters/Slug" }],
+        "responses": {
+          "200": { "$ref": "#/components/responses/Blog" },
+          "404": { "$ref": "#/components/responses/Error" }
+        }
+      }
+    },
+    "/admin/blogs": {
+      "get": {
+        "tags": ["Admin Blogs"],
+        "summary": "List blogs in every visibility state",
+        "responses": { "200": { "$ref": "#/components/responses/BlogList" } }
+      },
+      "post": {
+        "tags": ["Admin Blogs"],
+        "summary": "Create a draft or published blog",
+        "requestBody": { "$ref": "#/components/requestBodies/Blog" },
+        "responses": {
+          "201": { "$ref": "#/components/responses/Blog" },
+          "400": { "$ref": "#/components/responses/Error" }
+        }
+      }
+    },
+    "/admin/blogs/{id}": {
+      "patch": {
+        "tags": ["Admin Blogs"],
+        "summary": "Update or change the visibility of a blog",
+        "parameters": [{ "$ref": "#/components/parameters/Id" }],
+        "requestBody": { "$ref": "#/components/requestBodies/BlogUpdate" },
+        "responses": {
+          "200": { "$ref": "#/components/responses/Blog" },
+          "400": { "$ref": "#/components/responses/Error" },
+          "404": { "$ref": "#/components/responses/Error" }
+        }
+      },
+      "delete": {
+        "tags": ["Admin Blogs"],
+        "summary": "Permanently delete a blog",
         "parameters": [{ "$ref": "#/components/parameters/Id" }],
         "responses": { "200": { "$ref": "#/components/responses/Message" } }
       }
@@ -549,6 +653,38 @@
             "schema": { "$ref": "#/components/schemas/ApplicationUpdate" }
           }
         }
+      },
+      "Project": {
+        "required": true,
+        "content": {
+          "multipart/form-data": {
+            "schema": { "$ref": "#/components/schemas/ProjectUpload" }
+          }
+        }
+      },
+      "ProjectUpdate": {
+        "required": true,
+        "content": {
+          "multipart/form-data": {
+            "schema": { "$ref": "#/components/schemas/ProjectUpdateUpload" }
+          }
+        }
+      },
+      "Blog": {
+        "required": true,
+        "content": {
+          "multipart/form-data": {
+            "schema": { "$ref": "#/components/schemas/BlogUpload" }
+          }
+        }
+      },
+      "BlogUpdate": {
+        "required": true,
+        "content": {
+          "multipart/form-data": {
+            "schema": { "$ref": "#/components/schemas/BlogUpdateUpload" }
+          }
+        }
       }
     },
     "responses": {
@@ -557,6 +693,72 @@
         "content": {
           "application/json": {
             "schema": { "$ref": "#/components/schemas/Success" }
+          }
+        }
+      },
+      "ProjectList": {
+        "description": "Project list response",
+        "content": {
+          "application/json": {
+            "schema": {
+              "type": "object",
+              "required": ["success", "data"],
+              "properties": {
+                "success": { "type": "boolean", "example": true },
+                "data": {
+                  "type": "array",
+                  "items": { "$ref": "#/components/schemas/ProjectRecord" }
+                }
+              }
+            }
+          }
+        }
+      },
+      "Project": {
+        "description": "Single project response",
+        "content": {
+          "application/json": {
+            "schema": {
+              "type": "object",
+              "required": ["success", "data"],
+              "properties": {
+                "success": { "type": "boolean", "example": true },
+                "data": { "$ref": "#/components/schemas/ProjectRecord" }
+              }
+            }
+          }
+        }
+      },
+      "BlogList": {
+        "description": "Blog list response",
+        "content": {
+          "application/json": {
+            "schema": {
+              "type": "object",
+              "required": ["success", "data"],
+              "properties": {
+                "success": { "type": "boolean", "example": true },
+                "data": {
+                  "type": "array",
+                  "items": { "$ref": "#/components/schemas/BlogRecord" }
+                }
+              }
+            }
+          }
+        }
+      },
+      "Blog": {
+        "description": "Single blog response",
+        "content": {
+          "application/json": {
+            "schema": {
+              "type": "object",
+              "required": ["success", "data"],
+              "properties": {
+                "success": { "type": "boolean", "example": true },
+                "data": { "$ref": "#/components/schemas/BlogRecord" }
+              }
+            }
           }
         }
       },
@@ -822,6 +1024,205 @@
       "TestimonialStatus": {
         "type": "string",
         "enum": ["PENDING", "APPROVED", "REJECTED"]
+      },
+      "ProjectStatus": {
+        "type": "string",
+        "enum": ["DRAFT", "PUBLISHED", "ARCHIVED"]
+      },
+      "BlogStatus": {
+        "type": "string",
+        "enum": ["DRAFT", "PUBLISHED", "ARCHIVED"]
+      },
+      "BlogCategory": {
+        "type": "string",
+        "enum": ["Business", "Technology", "Mobile", "Design"]
+      },
+      "BlogCreate": {
+        "type": "object",
+        "required": ["title", "excerpt", "content", "author", "category"],
+        "properties": {
+          "title": { "type": "string", "maxLength": 140 },
+          "excerpt": { "type": "string", "maxLength": 400 },
+          "content": { "type": "string", "maxLength": 30000 },
+          "author": { "type": "string", "maxLength": 100 },
+          "category": { "$ref": "#/components/schemas/BlogCategory" },
+          "status": { "$ref": "#/components/schemas/BlogStatus" }
+        }
+      },
+      "BlogUpload": {
+        "type": "object",
+        "required": ["blogData"],
+        "properties": {
+          "blogData": {
+            "type": "string",
+            "description": "JSON-serialized blog fields; see BlogCreate."
+          },
+          "imageFile": {
+            "type": "string",
+            "format": "binary",
+            "description": "Optional JPG, PNG, or WebP cover image (maximum 10 MB)."
+          }
+        }
+      },
+      "BlogUpdateUpload": {
+        "type": "object",
+        "required": ["blogData"],
+        "properties": {
+          "blogData": {
+            "type": "string",
+            "description": "JSON-serialized fields to update; see BlogUpdate."
+          },
+          "imageFile": {
+            "type": "string",
+            "format": "binary",
+            "description": "Optional replacement JPG, PNG, or WebP cover image (maximum 10 MB)."
+          }
+        }
+      },
+      "BlogUpdate": {
+        "type": "object",
+        "properties": {
+          "title": { "type": "string", "maxLength": 140 },
+          "excerpt": { "type": "string", "maxLength": 400 },
+          "content": { "type": "string", "maxLength": 30000 },
+          "author": { "type": "string", "maxLength": 100 },
+          "category": { "$ref": "#/components/schemas/BlogCategory" },
+          "status": { "$ref": "#/components/schemas/BlogStatus" }
+        }
+      },
+      "BlogRecord": {
+        "type": "object",
+        "properties": {
+          "id": { "type": "string" },
+          "title": { "type": "string" },
+          "slug": { "type": "string" },
+          "excerpt": { "type": "string" },
+          "content": { "type": "string" },
+          "author": { "type": "string" },
+          "category": { "$ref": "#/components/schemas/BlogCategory" },
+          "readTime": { "type": "integer" },
+          "image": { "type": "string", "format": "uri", "nullable": true },
+          "status": { "$ref": "#/components/schemas/BlogStatus" },
+          "publishedAt": { "type": "string", "format": "date-time", "nullable": true },
+          "createdAt": { "type": "string", "format": "date-time" },
+          "updatedAt": { "type": "string", "format": "date-time" }
+        }
+      },
+      "ProjectCategory": {
+        "type": "string",
+        "enum": [
+          "Website Design",
+          "Web Applications",
+          "E-commerce Development",
+          "Mobile Apps",
+          "Logo Design",
+          "Flyer Design"
+        ]
+      },
+      "ProjectCreate": {
+        "type": "object",
+        "required": [
+          "title",
+          "category",
+          "shortDescription",
+          "detailedDescription"
+        ],
+        "properties": {
+          "title": { "type": "string", "maxLength": 120 },
+          "category": { "$ref": "#/components/schemas/ProjectCategory" },
+          "shortDescription": { "type": "string", "maxLength": 300 },
+          "detailedDescription": { "type": "string", "maxLength": 3000 },
+          "tags": {
+            "type": "array",
+            "maxItems": 10,
+            "items": { "type": "string", "maxLength": 50 }
+          },
+          "image": { "type": "string", "maxLength": 2048 },
+          "siteURL": { "type": "string", "format": "uri", "nullable": true },
+          "comingSoon": { "type": "boolean", "default": false },
+          "challenge": { "type": "string", "maxLength": 2000, "nullable": true },
+          "solution": { "type": "string", "maxLength": 2000, "nullable": true },
+          "results": { "type": "string", "maxLength": 2000, "nullable": true },
+          "isFeatured": { "type": "boolean", "default": false },
+          "status": { "$ref": "#/components/schemas/ProjectStatus" }
+        }
+      },
+      "ProjectUpload": {
+        "type": "object",
+        "required": ["projectData", "imageFile"],
+        "properties": {
+          "projectData": {
+            "type": "string",
+            "description": "JSON-serialized project fields; see ProjectCreate."
+          },
+          "imageFile": {
+            "type": "string",
+            "format": "binary",
+            "description": "JPG, PNG, or WebP image file (maximum 10 MB)."
+          }
+        }
+      },
+      "ProjectUpdateUpload": {
+        "type": "object",
+        "required": ["projectData"],
+        "properties": {
+          "projectData": {
+            "type": "string",
+            "description": "JSON-serialized fields to update; see ProjectUpdate."
+          },
+          "imageFile": {
+            "type": "string",
+            "format": "binary",
+            "description": "Optional replacement JPG, PNG, or WebP image (maximum 10 MB)."
+          }
+        }
+      },
+      "ProjectUpdate": {
+        "type": "object",
+        "properties": {
+          "title": { "type": "string", "maxLength": 120 },
+          "category": { "$ref": "#/components/schemas/ProjectCategory" },
+          "shortDescription": { "type": "string", "maxLength": 300 },
+          "detailedDescription": { "type": "string", "maxLength": 3000 },
+          "tags": {
+            "type": "array",
+            "maxItems": 10,
+            "items": { "type": "string", "maxLength": 50 }
+          },
+          "image": { "type": "string", "maxLength": 2048 },
+          "siteURL": { "type": "string", "format": "uri", "nullable": true },
+          "comingSoon": { "type": "boolean" },
+          "challenge": { "type": "string", "maxLength": 2000, "nullable": true },
+          "solution": { "type": "string", "maxLength": 2000, "nullable": true },
+          "results": { "type": "string", "maxLength": 2000, "nullable": true },
+          "isFeatured": { "type": "boolean" },
+          "status": { "$ref": "#/components/schemas/ProjectStatus" }
+        }
+      },
+      "ProjectRecord": {
+        "type": "object",
+        "properties": {
+          "id": { "type": "string" },
+          "title": { "type": "string" },
+          "category": { "$ref": "#/components/schemas/ProjectCategory" },
+          "shortDescription": { "type": "string" },
+          "detailedDescription": { "type": "string" },
+          "tags": { "type": "array", "items": { "type": "string" } },
+          "image": {
+            "type": "string",
+            "format": "uri",
+            "description": "Project image URL. Private R2 URLs are refreshed on each project API response."
+          },
+          "siteURL": { "type": "string", "nullable": true },
+          "comingSoon": { "type": "boolean" },
+          "challenge": { "type": "string", "nullable": true },
+          "solution": { "type": "string", "nullable": true },
+          "results": { "type": "string", "nullable": true },
+          "isFeatured": { "type": "boolean" },
+          "status": { "$ref": "#/components/schemas/ProjectStatus" },
+          "createdAt": { "type": "string", "format": "date-time" },
+          "updatedAt": { "type": "string", "format": "date-time" }
+        }
       }
     }
   }
